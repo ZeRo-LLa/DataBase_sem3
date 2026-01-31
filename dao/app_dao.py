@@ -48,3 +48,29 @@ class AppDAO:
         conn.commit()
         cursor.close()
         conn.close()
+    
+
+    def call_statistics_proc(self):
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.callproc('ShowGlobalStatistics')
+        
+        result = []
+        for res in cursor.stored_results():
+            result.append(res.fetchone())
+        
+        cursor.close()
+        conn.close()
+        return result[0] if result else None
+    def call_dynamic_cursor_proc(self):
+        conn = get_db_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.callproc('CreateDynamicTablesWithRandomColumns')
+            conn.commit()  # БЕЗ ЦЬОГО ТАБЛИЦІ НЕ СТВОРЯТЬСЯ
+        except Exception as e:
+            print(f"Помилка в DAO: {e}")
+            raise e
+        finally:
+            cursor.close()
+            conn.close()

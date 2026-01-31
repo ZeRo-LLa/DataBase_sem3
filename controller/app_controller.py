@@ -31,3 +31,10 @@ def update_app(app_id):
 def delete_app(app_id):
     app_service.delete_app(app_id)
     return jsonify({"message": "App deleted"}), 200
+@app_bp.route('/apps/init-dynamic-tables', methods=['POST'])
+def init_tables():
+    try:
+        app_service.dao.call_dynamic_tables_proc() 
+        return jsonify({"message": "Динамічні таблиці створено успішно"}), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
